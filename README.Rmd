@@ -29,14 +29,30 @@ The regions are nested spans, not exact row ratios.
 
 ## Four standards
 
-A demo is complete only when it has all four. The site's [evidence ledger](https://rgenomicsetl.github.io/duckseq/#ledger) shows which demos meet which.
+A demo is complete only when it has all four. The table above shows which demos meet which.
 
 1. **Shared-surface parity:** exact agreement on the original tool's own test data or tutorial for declared shared semantics. Independently test product policies and explain intentional differences.
 2. **Mutation checks:** each rule is implemented wrongly on purpose, and the comparison must fail.
 3. **Measured performance:** DuckHTS `STYLE.md` rules, with 1×, 2× and 4× inputs, three fresh processes, peak RSS, and budgets declared before measuring.
 4. **Honest contrast:** a table that includes the cases where the original tool wins.
 
-LDZip reports a three-process nested-region scale ladder with RSS and budgets, but its pair comparator needs correction and remeasurement. peakwhere has partial measurements; AIE has real PBMC preparation and serving-cost contrasts with distinct counting policies. See the [LDZip performance review](demos/ldzip/REVIEW.md) for the verified bottlenecks and comparator limits. The separate [native measurements](demos/ldzip/NATIVE_REPORT.md) test SQL-resident matrices at 1/4 threads: at 5,000 variants/16-bit, TinyCC's SQL matrix takes 1,039 ms on one thread or 734 ms on four, against 109 ms for LDZip's R matrix. Direct C consumption takes 103/39.5 ms but returns only checksums. BLAS linking and `dlopen()` pass a small DGEMM correctness check; GEMM throughput is unmeasured.
+Where each demo stands: LDZip has the three-process scale ladder with RSS and budgets, but its pair comparator needs a fair rerun ([review](demos/ldzip/REVIEW.md)). peakwhere has partial measurements. AIE has real PBMC preparation and serving costs under its own counting policy. In the [native measurements](demos/ldzip/NATIVE_REPORT.md), a 5,000-variant 16-bit dense matrix built in SQL by a DuckTinyCC kernel takes 512 ms on one thread and 424 ms on four; LDZip returns its R matrix in 107 ms. Consuming the columns inside C takes 103/39.5 ms but returns only checksums.
+
+## Measurements
+
+Each chart comes from the report linked under it, with the same workload and machine limits.
+
+![peakwhere analysis time on W1 and W2, DuckDB against ChIPseeker](site/assets/charts/peakwhere-latency.svg)
+
+[peakwhere performance report](demos/peakwhere/benchmarks/performance.md)
+
+![AIE preparation time on real 1M, 2M and 4M PBMC inputs at four threads, SQL against Gravlax](site/assets/charts/aie-real-prepare-t4-latency.svg)
+
+[AIE product report](demos/aie/PRODUCT_REPORT.md)
+
+![LDZip dense 16-bit matrix construction on one thread: built-in SQL, DuckTinyCC and LDZip](site/assets/charts/ld-native-16b-t1-latency.svg)
+
+[Native LD matrix measurements](demos/ldzip/NATIVE_REPORT.md)
 
 ## Run a demo
 
@@ -82,12 +98,12 @@ cd demos/ldzip
 
 ## Build the site locally
 
-The site is static HTML and CSS in `site/`, with no framework, external font or script. `scripts/render-site.sh` assembles it, rendering the evidence reports with Pandoc, and `scripts/check-site.mjs` verifies routes, links, same-origin assets and required page content:
+The site is this README plus the evidence reports, rendered by [litedown](https://github.com/yihui/litedown) in the style of the [DuckHTS site](https://rgenomicsetl.github.io/duckhts/). Each page embeds its CSS and makes no outside request. `scripts/build-site.R` renders the pages, resolves every relative link to a page or a pinned source file, and checks links, assets and accessibility basics; it stops on any failure:
 
 ```sh
 (cd demos/peakwhere && npm ci && npm run stage && npm run stage:peek && npm run vendor)
-scripts/render-site.sh _site
-node scripts/check-site.mjs _site
+Rscript scripts/build-site.R _site
+(cd demos/peakwhere && node scripts/check-site.mjs ../../_site/peakwhere)
 ```
 
 ## Where to read more

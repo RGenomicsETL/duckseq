@@ -1,0 +1,92 @@
+/* duckseq site, after the DuckHTS project site. Local system fonts; no external requests. */
+:root {
+  --site-blue: #276dc3;
+  --site-blue-dark: #174a8b;
+  --site-line: #d7dee7;
+  --site-surface: #f6f8fa;
+}
+
+body {
+  max-width: 1120px;
+}
+
+.skip {
+  background: var(--site-blue-dark);
+  color: #fff;
+  left: 0.75rem;
+  padding: 0.5rem 0.8rem;
+  position: absolute;
+  top: -4rem;
+  z-index: 10;
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+:focus-visible {
+  border-radius: 2px;
+  outline: 3px solid var(--site-blue);
+  outline-offset: 3px;
+}
+
+nav > p {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+}
+
+nav .project-home {
+  color: var(--site-blue-dark);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-right: auto;
+}
+
+.frontmatter .title h1 {
+  color: var(--site-blue-dark);
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  letter-spacing: -0.04em;
+  margin: 0.35em 0;
+}
+
+.body {
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+a,
+a:visited {
+  color: var(--site-blue);
+}
+
+pre > code {
+  background: var(--site-surface);
+  border: 1px solid var(--site-line);
+  border-radius: 0.35rem;
+  white-space: pre;
+}
+
+table {
+  border-color: var(--site-line);
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+}
+
+thead th {
+  text-align: left;
+}
+
+img {
+  height: auto;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
