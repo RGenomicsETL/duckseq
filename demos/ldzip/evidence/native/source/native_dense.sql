@@ -22,8 +22,7 @@ SELECT grid.j,
             END ORDER BY grid.i) AS vals
 FROM grid
 LEFT JOIN sparse ON sparse.i = grid.i AND sparse.j = grid.j
-GROUP BY grid.j
-ORDER BY grid.j;
+GROUP BY grid.j;
 
 WITH cfg AS (
   SELECT getvariable('matrix_n')::BIGINT AS n,
@@ -49,5 +48,4 @@ aggregate_input AS (
 )
 SELECT j, ld_dense_column(i, j, q, n, scale) AS vals
 FROM aggregate_input
-GROUP BY j
-ORDER BY j;
+GROUP BY j;

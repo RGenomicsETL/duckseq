@@ -42,7 +42,9 @@ boundary <- do.call(rbind, lapply(c(1L,4L), function(threads) do.call(rbind,
 
 ## Result
 
-Keeping the matrix out of R does not by itself make this implementation faster. The DuckTinyCC aggregate beats the built-in ordered-grid SQL at the qualified small sizes, but exporting a complete dense matrix as SQL lists is substantially slower than LDZip's R-matrix endpoint. Consuming the same constructed columns inside C is much cheaper than exporting and retaining them as SQL values.
+Keeping the matrix out of R does not by itself make this implementation faster. The DuckTinyCC aggregate beats the built-in SQL grid at every qualified size, but exporting a complete dense matrix as SQL lists is still about four to five times slower than LDZip's R-matrix endpoint. Consuming the same constructed columns inside C is much cheaper than exporting and retaining them as SQL values.
+
+These measurements use DuckTinyCC commit [`9ef15a1`](https://github.com/sounkou-bioinfo/DuckTinyCC/commit/9ef15a1), which copies a fixed-width LIST result with one `memcpy` per row; the earlier build made several DuckDB C API calls per returned double. Both SQL endpoints also no longer sort the finished columns by `j`: the protocol retains `j, vals`, not a row order. Against the earlier measurements, the 5,000-variant 16-bit TinyCC cell fell from 1,039.4 to 511.5 ms on one thread and from 734.1 to 424.3 ms on four, and the 4,000-variant 16-bit cell from 633.4 to 293.2 ms on one thread.
 
 The [protocol](NATIVE_PROTOCOL.md) declares the workloads and budgets. The full dimension ladder contains **90 fresh measured processes**, plus **15** for the 5,000-variant checkpoint. Each qualified process executes repeated complete operations for at least five measured seconds. Tables show the median and range of the **three process-average latencies**, not individual-operation medians. Peak RSS is the maximum of the three fresh processes, including runtime/setup and the final profiling operation.
 
@@ -92,7 +94,7 @@ At 2,000 variants/four threads, SQL completes but all six processes exceed the d
 knitr::kable(pretty(checkpoint),format="pipe")
 ```
 
-The TinyCC matrix endpoint takes **1,039.4 ms** on one thread or **734.1 ms** on four threads; LDZip's R endpoint takes **108.9 ms**. Their maximum RSS values are **625.4**, **930.5** and **267.3 MiB**, respectively. Built-in ordered-grid SQL fails the 1 GiB buffer limit at both thread counts.
+The TinyCC matrix endpoint takes **511.5 ms** on one thread or **424.3 ms** on four threads; LDZip's R endpoint takes **107.5 ms**. Their maximum RSS values are **436.1**, **681.1** and **267.3 MiB**, respectively. The built-in SQL grid fails the 1 GiB buffer limit at both thread counts.
 
 ## Native-buffer consumption diagnostic
 
@@ -116,7 +118,7 @@ The admission checks compare every available output cell against independently d
 
 `probe_blas_link.R` passes all four entries of a small DGEMM using both explicit BLAS linking and `dlopen()`/`dlsym()` of R's actual OpenBLAS 0.3.26 provider. It uses R's integer and Fortran character-length ABI declarations; the real-only header shim avoids an unused C99 `_Complex` declaration unsupported by TinyCC. This glibc exposes the dynamic-loader symbols through libc. It is an ABI/linkage test on a small matrix, **not a GEMM performance measurement**. TinyCC compiles the C glue; the linked OpenBLAS provider supplies the numerical routine. No BLAS or SIMD throughput was measured.
 
-The actual measured environment is R **4.6.0**, DuckDB R **1.5.5**, LDZipMatrix **1.0**, Linux x86-64 on an **Intel Core i5-13500**. The local DuckTinyCC build is identified by SHA256 `30054a7da930905f7b530f0ba3c2dce8a1c3ea698c581c6cf7c9c227ed634b49`; its capabilities were checked in the loaded runtime. Input/source hashes, complete settings, process metrics and profiles are retained with the evidence.
+The actual measured environment is R **4.6.0**, DuckDB R **1.5.5**, LDZipMatrix **1.0**, Linux x86-64 on an **Intel Core i5-13500**. The matrix endpoints used the DuckTinyCC build of commit `9ef15a1`, SHA256 `a3b2b4f88cbc529487aafc6e09e463cf1d1b2af567c9edb7e00409368e36440e`. The native-buffer diagnostic returns a scalar, not a list, and keeps its earlier measurement with SHA256 `30054a7da930905f7b530f0ba3c2dce8a1c3ea698c581c6cf7c9c227ed634b49`. Capabilities were checked in the loaded runtime. Input/source hashes, complete settings, process metrics and profiles are retained with the evidence.
 
 ## Reproduce
 

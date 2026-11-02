@@ -6,43 +6,47 @@
 <text x="24" y="57" font-size="15">Whole-process peak RSS (MiB)</text>
 <path d="M78 315.00 H498" stroke="#cbd5d9"/>
 <text x="65" y="320.00" text-anchor="end" font-size="15">0</text>
-<path d="M78 257.10 H498" stroke="#cbd5d9"/>
-<text x="65" y="262.10" text-anchor="end" font-size="15">200</text>
-<path d="M78 199.21 H498" stroke="#cbd5d9"/>
-<text x="65" y="204.21" text-anchor="end" font-size="15">400</text>
-<path d="M78 141.31 H498" stroke="#cbd5d9"/>
-<text x="65" y="146.31" text-anchor="end" font-size="15">600</text>
+<path d="M78 276.83 H498" stroke="#cbd5d9"/>
+<text x="65" y="281.83" text-anchor="end" font-size="15">100</text>
+<path d="M78 238.67 H498" stroke="#cbd5d9"/>
+<text x="65" y="243.67" text-anchor="end" font-size="15">200</text>
+<path d="M78 200.50 H498" stroke="#cbd5d9"/>
+<text x="65" y="205.50" text-anchor="end" font-size="15">300</text>
+<path d="M78 162.33 H498" stroke="#cbd5d9"/>
+<text x="65" y="167.33" text-anchor="end" font-size="15">400</text>
+<path d="M78 124.16 H498" stroke="#cbd5d9"/>
+<text x="65" y="129.16" text-anchor="end" font-size="15">500</text>
 <text x="78.00" y="341" text-anchor="middle" font-size="15">1000</text>
 <text x="178.00" y="341" text-anchor="middle" font-size="15">2000</text>
 <text x="378.00" y="341" text-anchor="middle" font-size="15">4000</text>
 <text x="478.00" y="341" text-anchor="middle" font-size="15">5000</text>
 <text x="285" y="368" text-anchor="middle">Requested variants per matrix axis</text>
-<polyline fill="none" stroke="#8f6200" stroke-width="2.5" points="78.00,242.36 178.00,177.75"/>
-<path d="M78.00 242.36 V242.36 M73.00 242.36 h10 M73.00 242.36 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="78.00" cy="242.36" r="4.5" fill="#8f6200"/>
-<path d="M178.00 177.75 V177.75 M173.00 177.75 h10 M173.00 177.75 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="178.00" cy="177.75" r="4.5" fill="#8f6200"/>
+<polyline fill="none" stroke="#8f6200" stroke-width="2.5" points="78.00,219.36 178.00,133.97"/>
+<path d="M78.00 219.36 V219.36 M73.00 219.36 h10 M73.00 219.36 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="78.00" cy="219.36" r="4.5" fill="#8f6200"/>
+<path d="M178.00 133.97 V133.97 M173.00 133.97 h10 M173.00 133.97 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="178.00" cy="133.97" r="4.5" fill="#8f6200"/>
 <text x="378.00" y="97.00" fill="#ad3028" text-anchor="middle" font-size="15">× fail</text>
 <text x="478.00" y="97.00" fill="#ad3028" text-anchor="middle" font-size="15">× fail</text>
 <path d="M24 395 h20" stroke="#8f6200" stroke-width="3"/><text x="50" y="400" font-size="14">SQL grid</text>
-<polyline fill="none" stroke="#2458a6" stroke-width="2.5" points="78.00,267.80 178.00,247.91 378.00,183.97 478.00,133.97"/>
-<path d="M78.00 267.80 V267.80 M73.00 267.80 h10 M73.00 267.80 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="78.00" cy="267.80" r="4.5" fill="#2458a6"/>
-<path d="M178.00 247.91 V247.91 M173.00 247.91 h10 M173.00 247.91 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="178.00" cy="247.91" r="4.5" fill="#2458a6"/>
-<path d="M378.00 183.97 V183.97 M373.00 183.97 h10 M373.00 183.97 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="378.00" cy="183.97" r="4.5" fill="#2458a6"/>
-<path d="M478.00 133.97 V133.97 M473.00 133.97 h10 M473.00 133.97 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="478.00" cy="133.97" r="4.5" fill="#2458a6"/>
+<polyline fill="none" stroke="#2458a6" stroke-width="2.5" points="78.00,256.04 178.00,237.45 378.00,189.17 478.00,148.53"/>
+<path d="M78.00 256.04 V256.04 M73.00 256.04 h10 M73.00 256.04 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="78.00" cy="256.04" r="4.5" fill="#2458a6"/>
+<path d="M178.00 237.45 V237.45 M173.00 237.45 h10 M173.00 237.45 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="178.00" cy="237.45" r="4.5" fill="#2458a6"/>
+<path d="M378.00 189.17 V189.17 M373.00 189.17 h10 M373.00 189.17 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="378.00" cy="189.17" r="4.5" fill="#2458a6"/>
+<path d="M478.00 148.53 V148.53 M473.00 148.53 h10 M473.00 148.53 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="478.00" cy="148.53" r="4.5" fill="#2458a6"/>
 <path d="M284 395 h20" stroke="#2458a6" stroke-width="3"/><text x="310" y="400" font-size="14">TinyCC SQL matrix</text>
-<polyline fill="none" stroke="#1b744a" stroke-width="2.5" points="78.00,277.59 178.00,275.26 378.00,257.49 478.00,237.61"/>
-<path d="M78.00 277.59 V277.59 M73.00 277.59 h10 M73.00 277.59 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="78.00" cy="277.59" r="4.5" fill="#1b744a"/>
-<path d="M178.00 275.26 V275.26 M173.00 275.26 h10 M173.00 275.26 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="178.00" cy="275.26" r="4.5" fill="#1b744a"/>
-<path d="M378.00 257.49 V257.49 M373.00 257.49 h10 M373.00 257.49 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="378.00" cy="257.49" r="4.5" fill="#1b744a"/>
-<path d="M478.00 237.61 V237.61 M473.00 237.61 h10 M473.00 237.61 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="478.00" cy="237.61" r="4.5" fill="#1b744a"/>
+<polyline fill="none" stroke="#1b744a" stroke-width="2.5" points="78.00,265.63 178.00,262.50 378.00,239.24 478.00,212.98"/>
+<path d="M78.00 265.63 V265.63 M73.00 265.63 h10 M73.00 265.63 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="78.00" cy="265.63" r="4.5" fill="#1b744a"/>
+<path d="M178.00 262.50 V262.50 M173.00 262.50 h10 M173.00 262.50 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="178.00" cy="262.50" r="4.5" fill="#1b744a"/>
+<path d="M378.00 239.24 V239.24 M373.00 239.24 h10 M373.00 239.24 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="378.00" cy="239.24" r="4.5" fill="#1b744a"/>
+<path d="M478.00 212.98 V212.98 M473.00 212.98 h10 M473.00 212.98 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="478.00" cy="212.98" r="4.5" fill="#1b744a"/>
 <path d="M24 416 h20" stroke="#1b744a" stroke-width="3"/><text x="50" y="421" font-size="14">LDZip R matrix</text>
 </g></svg>

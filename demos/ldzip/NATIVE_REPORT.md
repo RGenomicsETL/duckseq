@@ -4,11 +4,21 @@ Native LD matrix measurements
 ## Result
 
 Keeping the matrix out of R does not by itself make this implementation
-faster. The DuckTinyCC aggregate beats the built-in ordered-grid SQL at
-the qualified small sizes, but exporting a complete dense matrix as SQL
-lists is substantially slower than LDZip’s R-matrix endpoint. Consuming
-the same constructed columns inside C is much cheaper than exporting and
-retaining them as SQL values.
+faster. The DuckTinyCC aggregate beats the built-in SQL grid at every
+qualified size, but exporting a complete dense matrix as SQL lists is
+still about four to five times slower than LDZip’s R-matrix endpoint.
+Consuming the same constructed columns inside C is much cheaper than
+exporting and retaining them as SQL values.
+
+These measurements use DuckTinyCC commit
+[`9ef15a1`](https://github.com/sounkou-bioinfo/DuckTinyCC/commit/9ef15a1),
+which copies a fixed-width LIST result with one `memcpy` per row; the
+earlier build made several DuckDB C API calls per returned double. Both
+SQL endpoints also no longer sort the finished columns by `j`: the
+protocol retains `j, vals`, not a row order. Against the earlier
+measurements, the 5,000-variant 16-bit TinyCC cell fell from 1,039.4 to
+511.5 ms on one thread and from 734.1 to 424.3 ms on four, and the
+4,000-variant 16-bit cell from 633.4 to 293.2 ms on one thread.
 
 The [protocol](NATIVE_PROTOCOL.md) declares the workloads and budgets.
 The full dimension ladder contains **90 fresh measured processes**, plus
@@ -89,41 +99,41 @@ costs are separately recorded in the raw evidence.
 
 | Variants | Bits | Endpoint          | Threads | Warm mean ms: median \[min, max\] | Max RSS MiB | Status |
 |---------:|-----:|:------------------|--------:|:----------------------------------|------------:|:-------|
-|     1000 |   16 | SQL grid          |       1 | 185.2 \[182.5, 185.7\]            |       250.9 | PASS   |
-|     1000 |   16 | TinyCC SQL matrix |       1 | 40.1 \[39.6, 40.4\]               |       163.0 | PASS   |
-|     1000 |   16 | LDZip R matrix    |       1 | 3.8 \[3.8, 3.9\]                  |       129.2 | PASS   |
-|     1000 |   16 | SQL grid          |       4 | 98.8 \[98.4, 101.0\]              |       492.2 | PASS   |
-|     1000 |   16 | TinyCC SQL matrix |       4 | 30.6 \[28.5, 30.7\]               |       225.6 | PASS   |
-|     2000 |   16 | SQL grid          |       1 | 763.6 \[761.1, 766.1\]            |       474.1 | PASS   |
-|     2000 |   16 | TinyCC SQL matrix |       1 | 163.2 \[163.2, 163.7\]            |       231.7 | PASS   |
-|     2000 |   16 | LDZip R matrix    |       1 | 14.9 \[14.8, 15.0\]               |       137.3 | PASS   |
-|     2000 |   16 | SQL grid          |       4 | not qualified                     |      1024.1 | FAIL   |
-|     2000 |   16 | TinyCC SQL matrix |       4 | 120.9 \[119.9, 121.1\]            |       295.3 | PASS   |
+|     1000 |   16 | SQL grid          |       1 | 178.2 \[177.4, 179.4\]            |       250.6 | PASS   |
+|     1000 |   16 | TinyCC SQL matrix |       1 | 15.6 \[15.6, 15.7\]               |       154.5 | PASS   |
+|     1000 |   16 | LDZip R matrix    |       1 | 3.8 \[3.8, 3.9\]                  |       129.3 | PASS   |
+|     1000 |   16 | SQL grid          |       4 | 93.9 \[93.1, 94.2\]               |       495.0 | PASS   |
+|     1000 |   16 | TinyCC SQL matrix |       4 | 17.8 \[17.4, 18.0\]               |       212.4 | PASS   |
+|     2000 |   16 | SQL grid          |       1 | 743.9 \[743.3, 745.4\]            |       474.3 | PASS   |
+|     2000 |   16 | TinyCC SQL matrix |       1 | 69.8 \[66.7, 70.9\]               |       203.2 | PASS   |
+|     2000 |   16 | LDZip R matrix    |       1 | 14.8 \[14.8, 14.8\]               |       137.5 | PASS   |
+|     2000 |   16 | SQL grid          |       4 | not qualified                     |      1032.3 | FAIL   |
+|     2000 |   16 | TinyCC SQL matrix |       4 | 76.9 \[76.0, 77.0\]               |       301.9 | PASS   |
 |     4000 |   16 | SQL grid          |       1 | not qualified                     |       977.4 | FAIL   |
-|     4000 |   16 | TinyCC SQL matrix |       1 | 633.4 \[633.4, 636.4\]            |       452.6 | PASS   |
-|     4000 |   16 | LDZip R matrix    |       1 | 76.2 \[75.6, 76.9\]               |       198.6 | PASS   |
-|     4000 |   16 | SQL grid          |       4 | not qualified                     |       928.3 | FAIL   |
-|     4000 |   16 | TinyCC SQL matrix |       4 | 455.0 \[452.8, 455.5\]            |       768.3 | PASS   |
+|     4000 |   16 | TinyCC SQL matrix |       1 | 293.2 \[292.2, 293.8\]            |       329.7 | PASS   |
+|     4000 |   16 | LDZip R matrix    |       1 | 76.1 \[75.8, 76.1\]               |       198.5 | PASS   |
+|     4000 |   16 | SQL grid          |       4 | not qualified                     |       927.0 | FAIL   |
+|     4000 |   16 | TinyCC SQL matrix |       4 | 253.2 \[252.5, 255.6\]            |       531.6 | PASS   |
 
 ### 8-bit
 
 | Variants | Bits | Endpoint          | Threads | Warm mean ms: median \[min, max\] | Max RSS MiB | Status |
 |---------:|-----:|:------------------|--------:|:----------------------------------|------------:|:-------|
-|     1000 |    8 | SQL grid          |       1 | 184.2 \[181.9, 185.1\]            |       251.1 | PASS   |
-|     1000 |    8 | TinyCC SQL matrix |       1 | 40.0 \[40.0, 40.0\]               |       163.6 | PASS   |
-|     1000 |    8 | LDZip R matrix    |       1 | 3.9 \[3.8, 3.9\]                  |       129.4 | PASS   |
-|     1000 |    8 | SQL grid          |       4 | 98.5 \[98.0, 100.9\]              |       494.7 | PASS   |
-|     1000 |    8 | TinyCC SQL matrix |       4 | 30.7 \[30.7, 30.9\]               |       224.8 | PASS   |
-|     2000 |    8 | SQL grid          |       1 | 758.3 \[756.9, 762.1\]            |       473.8 | PASS   |
-|     2000 |    8 | TinyCC SQL matrix |       1 | 162.0 \[161.2, 162.6\]            |       231.7 | PASS   |
-|     2000 |    8 | LDZip R matrix    |       1 | 14.5 \[14.5, 14.6\]               |       136.9 | PASS   |
-|     2000 |    8 | SQL grid          |       4 | not qualified                     |      1039.4 | FAIL   |
-|     2000 |    8 | TinyCC SQL matrix |       4 | 121.2 \[120.5, 121.5\]            |       293.4 | PASS   |
-|     4000 |    8 | SQL grid          |       1 | not qualified                     |       976.8 | FAIL   |
-|     4000 |    8 | TinyCC SQL matrix |       1 | 636.8 \[635.6, 650.4\]            |       453.0 | PASS   |
-|     4000 |    8 | LDZip R matrix    |       1 | 76.3 \[76.2, 76.6\]               |       198.7 | PASS   |
-|     4000 |    8 | SQL grid          |       4 | not qualified                     |       928.6 | FAIL   |
-|     4000 |    8 | TinyCC SQL matrix |       4 | 451.1 \[450.5, 451.8\]            |       678.6 | PASS   |
+|     1000 |    8 | SQL grid          |       1 | 179.2 \[179.0, 179.5\]            |       251.1 | PASS   |
+|     1000 |    8 | TinyCC SQL matrix |       1 | 15.5 \[15.3, 15.5\]               |       154.6 | PASS   |
+|     1000 |    8 | LDZip R matrix    |       1 | 3.8 \[3.8, 3.8\]                  |       129.6 | PASS   |
+|     1000 |    8 | SQL grid          |       4 | 93.2 \[91.7, 93.2\]               |       499.3 | PASS   |
+|     1000 |    8 | TinyCC SQL matrix |       4 | 17.4 \[17.2, 17.5\]               |       212.3 | PASS   |
+|     2000 |    8 | SQL grid          |       1 | 745.6 \[742.9, 749.7\]            |       473.7 | PASS   |
+|     2000 |    8 | TinyCC SQL matrix |       1 | 68.1 \[65.3, 70.3\]               |       203.6 | PASS   |
+|     2000 |    8 | LDZip R matrix    |       1 | 14.6 \[14.5, 14.6\]               |       137.1 | PASS   |
+|     2000 |    8 | SQL grid          |       4 | not qualified                     |       973.2 | FAIL   |
+|     2000 |    8 | TinyCC SQL matrix |       4 | 76.6 \[76.0, 76.8\]               |       302.3 | PASS   |
+|     4000 |    8 | SQL grid          |       1 | not qualified                     |       978.2 | FAIL   |
+|     4000 |    8 | TinyCC SQL matrix |       1 | 290.4 \[289.5, 291.4\]            |       331.0 | PASS   |
+|     4000 |    8 | LDZip R matrix    |       1 | 75.1 \[75.1, 75.2\]               |       198.7 | PASS   |
+|     4000 |    8 | SQL grid          |       4 | not qualified                     |       927.4 | FAIL   |
+|     4000 |    8 | TinyCC SQL matrix |       4 | 252.3 \[251.7, 253.4\]            |       530.4 | PASS   |
 
 At 2,000 variants/four threads, SQL completes but all six processes
 exceed the declared **879 MiB RSS ceiling**. At 4,000 variants, SQL
@@ -137,17 +147,17 @@ completed profiles.
 
 | Variants | Bits | Endpoint          | Threads | Warm mean ms: median \[min, max\] | Max RSS MiB | Status |
 |---------:|-----:|:------------------|--------:|:----------------------------------|------------:|:-------|
-|     5000 |   16 | SQL grid          |       1 | not qualified                     |      1094.5 | FAIL   |
-|     5000 |   16 | TinyCC SQL matrix |       1 | 1039.4 \[1034.4, 1040.6\]         |       625.4 | PASS   |
-|     5000 |   16 | LDZip R matrix    |       1 | 108.9 \[108.5, 109.8\]            |       267.3 | PASS   |
-|     5000 |   16 | SQL grid          |       4 | not qualified                     |      1418.8 | FAIL   |
-|     5000 |   16 | TinyCC SQL matrix |       4 | 734.1 \[728.9, 740.6\]            |       930.5 | PASS   |
+|     5000 |   16 | SQL grid          |       1 | not qualified                     |      1094.7 | FAIL   |
+|     5000 |   16 | TinyCC SQL matrix |       1 | 511.5 \[509.6, 512.3\]            |       436.1 | PASS   |
+|     5000 |   16 | LDZip R matrix    |       1 | 107.5 \[106.3, 107.7\]            |       267.3 | PASS   |
+|     5000 |   16 | SQL grid          |       4 | not qualified                     |      1494.7 | FAIL   |
+|     5000 |   16 | TinyCC SQL matrix |       4 | 424.3 \[423.1, 425.9\]            |       681.1 | PASS   |
 
-The TinyCC matrix endpoint takes **1,039.4 ms** on one thread or **734.1
-ms** on four threads; LDZip’s R endpoint takes **108.9 ms**. Their
-maximum RSS values are **625.4**, **930.5** and **267.3 MiB**,
-respectively. Built-in ordered-grid SQL fails the 1 GiB buffer limit at
-both thread counts.
+The TinyCC matrix endpoint takes **511.5 ms** on one thread or **424.3
+ms** on four threads; LDZip’s R endpoint takes **107.5 ms**. Their
+maximum RSS values are **436.1**, **681.1** and **267.3 MiB**,
+respectively. The built-in SQL grid fails the 1 GiB buffer limit at both
+thread counts.
 
 ## Native-buffer consumption diagnostic
 
@@ -194,9 +204,12 @@ throughput was measured.
 
 The actual measured environment is R **4.6.0**, DuckDB R **1.5.5**,
 LDZipMatrix **1.0**, Linux x86-64 on an **Intel Core i5-13500**. The
-local DuckTinyCC build is identified by SHA256
-`30054a7da930905f7b530f0ba3c2dce8a1c3ea698c581c6cf7c9c227ed634b49`; its
-capabilities were checked in the loaded runtime. Input/source hashes,
+matrix endpoints used the DuckTinyCC build of commit `9ef15a1`, SHA256
+`a3b2b4f88cbc529487aafc6e09e463cf1d1b2af567c9edb7e00409368e36440e`. The
+native-buffer diagnostic returns a scalar, not a list, and keeps its
+earlier measurement with SHA256
+`30054a7da930905f7b530f0ba3c2dce8a1c3ea698c581c6cf7c9c227ed634b49`.
+Capabilities were checked in the loaded runtime. Input/source hashes,
 complete settings, process metrics and profiles are retained with the
 evidence.
 
