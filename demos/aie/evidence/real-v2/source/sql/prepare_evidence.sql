@@ -15,7 +15,7 @@ CREATE TEMP TABLE scan AS
 SELECT FILE_OFFSET AS alignment_id,
        FLAG::UINTEGER AS flag, RNAME AS contig,
        POS::BIGINT AS ref_start, POS::BIGINT+cigar_reference_length(CIGAR)-1 AS ref_end,
-       MAPQ AS mapq, NH AS nh, HI AS hi, CB AS cell_id, CR AS raw_cell_id,
+       MAPQ AS mapq, NH AS nh, HI AS hi, CB AS cell_id,
        UR AS raw_umi, UB AS corrected_umi,
        CASE getvariable('umi_tag') WHEN 'UR' THEN UR ELSE UB END AS umi,
        (FLAG & 16) != 0 AS reverse,

@@ -2,7 +2,7 @@
 
 This run repeats the [earlier experiment](../real/README.md) on the same BAM bytes after `sql/prepare_evidence.sql` was rewritten. `input-hashes.txt` matches `../real/derived-input-hashes.txt`. The earlier receipts are unchanged.
 
-`raw.tsv` has the current SQL and `old-sql-raw.tsv` has the previous SQL (`source/sql/prepare_evidence.old.sql`). Each has 144 CLI measurements, and all 288 pass the declared budgets. Both ran on the same host with the same DuckDB CLI, Gravlax binary and extension, so Gravlax was measured twice. `runtime-artifact-hashes.txt` identifies them; the extension is Rduckhts 2.0.2.9000.0.1.1. Runs were serialized, pinned with `taskset -c 8-15` and run at `nice -n -15`. Source and derived BAMs were on tmpfs and prepared states on the local filesystem.
+`raw.tsv` has the current SQL and `old-sql-raw.tsv` has the previous SQL (`source/sql/prepare_evidence.old.sql`). Each has 144 CLI measurements, and all 288 pass the declared budgets. Both ran on the same day and host with the same DuckDB CLI, Gravlax binary and extension, so Gravlax was measured twice. `raw.tsv` was measured at the final SQL, after one unused column left the scan. `runtime-artifact-hashes.txt` identifies them; the extension is Rduckhts 2.0.2.9000.0.1.1. Runs were serialized, pinned with `taskset -c 8-15` and run at `nice -n -15`. Source and derived BAMs were on tmpfs and prepared states on the local filesystem.
 
 Each BAM had a `.bai` beside it. `noindex.tsv` repeats 4M preparation with no index, using GNU time for elapsed seconds and peak RSS.
 

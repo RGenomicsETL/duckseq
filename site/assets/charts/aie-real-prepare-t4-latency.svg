@@ -6,30 +6,30 @@
 <text x="24" y="57" font-size="15">CLI milliseconds · differing count/state policies</text>
 <path d="M78 315.00 H498" stroke="#cbd5d9"/>
 <text x="65" y="320.00" text-anchor="end" font-size="15">0</text>
-<path d="M78 246.19 H498" stroke="#cbd5d9"/>
-<text x="65" y="251.19" text-anchor="end" font-size="15">2000</text>
-<path d="M78 177.38 H498" stroke="#cbd5d9"/>
-<text x="65" y="182.38" text-anchor="end" font-size="15">4000</text>
-<path d="M78 108.58 H498" stroke="#cbd5d9"/>
-<text x="65" y="113.58" text-anchor="end" font-size="15">6000</text>
+<path d="M78 247.81 H498" stroke="#cbd5d9"/>
+<text x="65" y="252.81" text-anchor="end" font-size="15">2000</text>
+<path d="M78 180.63 H498" stroke="#cbd5d9"/>
+<text x="65" y="185.63" text-anchor="end" font-size="15">4000</text>
+<path d="M78 113.44 H498" stroke="#cbd5d9"/>
+<text x="65" y="118.44" text-anchor="end" font-size="15">6000</text>
 <text x="78.00" y="341" text-anchor="middle" font-size="15">1</text>
 <text x="211.33" y="341" text-anchor="middle" font-size="15">2</text>
 <text x="478.00" y="341" text-anchor="middle" font-size="15">4</text>
 <text x="285" y="368" text-anchor="middle">Genuine primary alignment records (millions)</text>
-<polyline fill="none" stroke="#8f6200" stroke-width="2.5" points="78.00,266.46 211.33,222.97 478.00,134.48"/>
-<path d="M78.00 267.73 V266.39 M73.00 267.73 h10 M73.00 266.39 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="78.00" cy="266.46" r="4.5" fill="#8f6200"/>
-<path d="M211.33 225.38 V220.53 M206.33 225.38 h10 M206.33 220.53 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="211.33" cy="222.97" r="4.5" fill="#8f6200"/>
-<path d="M478.00 135.24 V133.97 M473.00 135.24 h10 M473.00 133.97 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="478.00" cy="134.48" r="4.5" fill="#8f6200"/>
+<polyline fill="none" stroke="#8f6200" stroke-width="2.5" points="78.00,269.01 211.33,223.29 478.00,139.44"/>
+<path d="M78.00 269.51 V267.53 M73.00 269.51 h10 M73.00 267.53 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="78.00" cy="269.01" r="4.5" fill="#8f6200"/>
+<path d="M211.33 223.73 V222.45 M206.33 223.73 h10 M206.33 222.45 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="211.33" cy="223.29" r="4.5" fill="#8f6200"/>
+<path d="M478.00 140.21 V133.97 M473.00 140.21 h10 M473.00 133.97 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="478.00" cy="139.44" r="4.5" fill="#8f6200"/>
 <path d="M24 395 h20" stroke="#8f6200" stroke-width="3"/><text x="50" y="400" font-size="14">Gravlax classes</text>
-<polyline fill="none" stroke="#2458a6" stroke-width="2.5" points="78.00,268.31 211.33,237.14 478.00,166.00"/>
-<path d="M78.00 269.55 V267.90 M73.00 269.55 h10 M73.00 267.90 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="78.00" cy="268.31" r="4.5" fill="#2458a6"/>
-<path d="M211.33 239.17 V234.94 M206.33 239.17 h10 M206.33 234.94 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="211.33" cy="237.14" r="4.5" fill="#2458a6"/>
-<path d="M478.00 167.89 V163.21 M473.00 167.89 h10 M473.00 163.21 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="478.00" cy="166.00" r="4.5" fill="#2458a6"/>
+<polyline fill="none" stroke="#2458a6" stroke-width="2.5" points="78.00,267.60 211.33,240.73 478.00,170.62"/>
+<path d="M78.00 267.94 V265.38 M73.00 267.94 h10 M73.00 265.38 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="78.00" cy="267.60" r="4.5" fill="#2458a6"/>
+<path d="M211.33 240.79 V240.36 M206.33 240.79 h10 M206.33 240.36 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="211.33" cy="240.73" r="4.5" fill="#2458a6"/>
+<path d="M478.00 172.83 V163.23 M473.00 172.83 h10 M473.00 163.23 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="478.00" cy="170.62" r="4.5" fill="#2458a6"/>
 <path d="M284 395 h20" stroke="#2458a6" stroke-width="3"/><text x="310" y="400" font-size="14">SQL evidence cache</text>
 </g></svg>

@@ -118,7 +118,7 @@ Every table, view and retained column matches the previous SQL on the real 4M
 input, apart from ids, and all `r nrow(same_counts)` SQL query results in the two
 runs have the same cell and count totals. The cost is that raw tags are no longer
 queryable in bulk from the cache: `aie_source_record(bam, alignment_id)` returns
-one record by scanning the BAM, which took 5.7 seconds on the 4M input.
+one record by scanning the BAM, which took 5.7 seconds on the 4M input in a single run.
 
 Without a `.bai`, four-thread 4M preparation takes
 `r sprintf("%.2f",median(noindex$elapsed_s[noindex$threads==4]))` seconds.

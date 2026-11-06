@@ -6,36 +6,36 @@
 <text x="24" y="57" font-size="15">Maximum whole-CLI RSS (MiB)</text>
 <path d="M78 315.00 H498" stroke="#cbd5d9"/>
 <text x="65" y="320.00" text-anchor="end" font-size="15">0</text>
-<path d="M78 241.62 H498" stroke="#cbd5d9"/>
-<text x="65" y="246.62" text-anchor="end" font-size="15">100</text>
-<path d="M78 168.24 H498" stroke="#cbd5d9"/>
-<text x="65" y="173.24" text-anchor="end" font-size="15">200</text>
+<path d="M78 241.70 H498" stroke="#cbd5d9"/>
+<text x="65" y="246.70" text-anchor="end" font-size="15">100</text>
+<path d="M78 168.40 H498" stroke="#cbd5d9"/>
+<text x="65" y="173.40" text-anchor="end" font-size="15">200</text>
 <text x="78.00" y="341" text-anchor="middle" font-size="15">1</text>
 <text x="211.33" y="341" text-anchor="middle" font-size="15">2</text>
 <text x="478.00" y="341" text-anchor="middle" font-size="15">4</text>
 <text x="285" y="368" text-anchor="middle">Genuine primary alignment records (millions)</text>
-<polyline fill="none" stroke="#8f6200" stroke-width="2.5" points="78.00,264.32 211.33,223.50 478.00,133.97"/>
-<path d="M78.00 264.89 V264.32 M73.00 264.89 h10 M73.00 264.32 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="78.00" cy="264.32" r="4.5" fill="#8f6200"/>
-<path d="M211.33 223.66 V223.50 M206.33 223.66 h10 M206.33 223.50 h10" stroke="#8f6200" stroke-width="1.5"/>
-<circle cx="211.33" cy="223.50" r="4.5" fill="#8f6200"/>
-<path d="M478.00 134.19 V133.97 M473.00 134.19 h10 M473.00 133.97 h10" stroke="#8f6200" stroke-width="1.5"/>
+<polyline fill="none" stroke="#8f6200" stroke-width="2.5" points="78.00,264.26 211.33,223.41 478.00,133.97"/>
+<path d="M78.00 264.61 V264.26 M73.00 264.61 h10 M73.00 264.26 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="78.00" cy="264.26" r="4.5" fill="#8f6200"/>
+<path d="M211.33 223.53 V223.41 M206.33 223.53 h10 M206.33 223.41 h10" stroke="#8f6200" stroke-width="1.5"/>
+<circle cx="211.33" cy="223.41" r="4.5" fill="#8f6200"/>
+<path d="M478.00 134.33 V133.97 M473.00 134.33 h10 M473.00 133.97 h10" stroke="#8f6200" stroke-width="1.5"/>
 <circle cx="478.00" cy="133.97" r="4.5" fill="#8f6200"/>
 <path d="M24 395 h20" stroke="#8f6200" stroke-width="3"/><text x="50" y="400" font-size="14">Gravlax classes</text>
-<polyline fill="none" stroke="#2458a6" stroke-width="2.5" points="78.00,288.77 211.33,283.74 478.00,276.32"/>
-<path d="M78.00 288.89 V288.77 M73.00 288.89 h10 M73.00 288.77 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="78.00" cy="288.77" r="4.5" fill="#2458a6"/>
-<path d="M211.33 283.89 V283.74 M206.33 283.89 h10 M206.33 283.74 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="211.33" cy="283.74" r="4.5" fill="#2458a6"/>
-<path d="M478.00 276.48 V276.32 M473.00 276.48 h10 M473.00 276.32 h10" stroke="#2458a6" stroke-width="1.5"/>
-<circle cx="478.00" cy="276.32" r="4.5" fill="#2458a6"/>
+<polyline fill="none" stroke="#2458a6" stroke-width="2.5" points="78.00,288.64 211.33,283.65 478.00,276.17"/>
+<path d="M78.00 288.95 V288.64 M73.00 288.95 h10 M73.00 288.64 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="78.00" cy="288.64" r="4.5" fill="#2458a6"/>
+<path d="M211.33 283.80 V283.65 M206.33 283.80 h10 M206.33 283.65 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="211.33" cy="283.65" r="4.5" fill="#2458a6"/>
+<path d="M478.00 276.31 V276.17 M473.00 276.31 h10 M473.00 276.17 h10" stroke="#2458a6" stroke-width="1.5"/>
+<circle cx="478.00" cy="276.17" r="4.5" fill="#2458a6"/>
 <path d="M284 395 h20" stroke="#2458a6" stroke-width="3"/><text x="310" y="400" font-size="14">SQL evidence families</text>
-<polyline fill="none" stroke="#1b744a" stroke-width="2.5" points="78.00,267.12 211.33,239.11 478.00,185.40"/>
-<path d="M78.00 267.42 V267.12 M73.00 267.42 h10 M73.00 267.12 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="78.00" cy="267.12" r="4.5" fill="#1b744a"/>
-<path d="M211.33 239.82 V239.11 M206.33 239.82 h10 M206.33 239.11 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="211.33" cy="239.11" r="4.5" fill="#1b744a"/>
-<path d="M478.00 185.59 V185.40 M473.00 185.59 h10 M473.00 185.40 h10" stroke="#1b744a" stroke-width="1.5"/>
-<circle cx="478.00" cy="185.40" r="4.5" fill="#1b744a"/>
+<polyline fill="none" stroke="#1b744a" stroke-width="2.5" points="78.00,267.08 211.33,239.65 478.00,185.61"/>
+<path d="M78.00 267.19 V267.08 M73.00 267.19 h10 M73.00 267.08 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="78.00" cy="267.08" r="4.5" fill="#1b744a"/>
+<path d="M211.33 240.04 V239.65 M206.33 240.04 h10 M206.33 239.65 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="211.33" cy="239.65" r="4.5" fill="#1b744a"/>
+<path d="M478.00 185.80 V185.61 M473.00 185.80 h10 M473.00 185.61 h10" stroke="#1b744a" stroke-width="1.5"/>
+<circle cx="478.00" cy="185.61" r="4.5" fill="#1b744a"/>
 <path d="M24 416 h20" stroke="#1b744a" stroke-width="3"/><text x="50" y="421" font-size="14">SQL UMI labels</text>
 </g></svg>
