@@ -12,7 +12,7 @@ Sys.setenv(OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1")
 duckdb<-Sys.getenv("DUCKDB",Sys.which("duckdb"))
 aie<-normalizePath(".gravlax/target/release/aie")
 ext<-normalizePath("ext/duckhts.duckdb_extension")
-prepare<-normalizePath("prepare_evidence.sh")
+prepare<-normalizePath(Sys.getenv("AIE_PREPARE","prepare_evidence.sh"))
 rows<-list()
 measure<-function(engine,op,n,threads,rep,command,args) {
   stem<-file.path(out,sprintf("%s-%s-n%d-t%d-r%d",engine,op,n,threads,rep))

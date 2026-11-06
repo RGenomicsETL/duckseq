@@ -1,0 +1,3 @@
+62d7731dd8722dd521e899fa470886626e254c1b118c17747473110a04152119  /root/.duckdb/cli/1.5.1/duckdb
+d707b7a58bb1689d6aba32d8e044183da56a3ebf9ab446187aa0b58883cc23b1  /usr/local/lib/R/site-library/Rduckhts/duckhts_extension/build/duckhts.duckdb_extension
+9b0c64b1d53783296a96dafae66173021e3f16168d471379b4b49af0ac6cfdea  demos/aie/.gravlax/target/release/aie

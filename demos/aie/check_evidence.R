@@ -65,7 +65,7 @@ for(tag in c("UR","UB")) {
     z<-aggregate(list(count=d$key),list(cell=d$cell),length)
     z[order(z$cell),,drop=FALSE]
   }
-  for(kind in c("labels","families"))for(chr in c("chr1","chr2"))for(range in list(c(1,100),c(14,19),c(70,79))) {
+  for(kind in c("labels","families"))for(chr in c("chr1","chr2"))for(range in list(c(1,100),c(14,19),c(30,34),c(70,79))) {
     hit<-inds[records$contig[inds]==chr & records$pos[inds]<=range[2] & end[inds]>=range[1]]
     keys<-if(kind=="labels")umi else component
     expected<-canonical(records$cell[hit],keys[hit]);rownames(expected)<-NULL
@@ -85,6 +85,13 @@ for(tag in c("UR","UB")) {
   audit<-DBI::dbGetQuery(con,"SELECT * FROM evidence_audit")
   stopifnot(audit$source_records==nrow(records),audit$nonprimary_or_unmapped==3,audit$missing_cell==1,
     audit$missing_selected_umi==if(tag=="UR")1 else 0)
+  # Read names and CIGARs are not copied into the cache: the pointer must reach them in the BAM.
+  ids<-DBI::dbGetQuery(con,"SELECT alignment_id FROM observations ORDER BY alignment_id")$alignment_id
+  stopifnot(length(ids)==nrow(records),!anyDuplicated(ids))
   DBI::dbDisconnect(con,shutdown=TRUE)
+  fetch<-paste(sprintf("SELECT QNAME,CIGAR FROM aie_source_record('%s',%s)",file.path(work,"input.bam"),format(ids,scientific=FALSE,trim=TRUE)),collapse=" UNION ALL ")
+  fetched<-system2(Sys.getenv("DUCKDB","duckdb"),shQuote(c("-unsigned","-readonly","-csv","-noheader",cache,"-c",
+    sprintf("LOAD '%s'; %s;",normalizePath(Sys.getenv("DUCKHTS_EXTENSION",file.path(root,"ext/duckhts.duckdb_extension"))),fetch))),stdout=TRUE)
+  stopifnot(identical(sort(fetched),sort(paste(records$name,records$cigar,sep=","))))
 }
-cat("PASS: independent CIGAR cursor, pairwise overlap families, both tag policies, variable UMI lengths, GEM groups, missing tags and primary filtering\n")
+cat("PASS: independent CIGAR cursor, pairwise overlap families, both tag policies, variable UMI lengths, GEM groups, missing tags, primary filtering and source-record pointers\n")

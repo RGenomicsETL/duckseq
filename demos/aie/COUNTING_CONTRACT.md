@@ -4,7 +4,7 @@
 
 The product preserves inspectable alignment evidence and supports composable region, junction and annotation queries. Gravlax is a comparator for shared capabilities, not the definition of every counting policy. The fixture's existing compatibility queries remain a separately scoped surface.
 
-The source BAM is authoritative. Derived serving tables record the input, reader/runtime identity, selected tag policy and rebuild command. Raw CR/UR and supplied corrected CB/UB remain distinct; source observations and alternative placements are retained.
+The source BAM is authoritative. Derived serving tables record the input, reader/runtime identity, selected tag policy and rebuild command. Raw CR/UR and supplied corrected CB/UB remain distinct in the BAM. The cache keeps the selected CB and UMI for counting and one row per source record with its BGZF offset; `aie_source_record(bam, alignment_id)` returns that record's name, CIGAR and tags by scanning the BAM. Raw tags are audited in `evidence_audit`, but they are not queryable in bulk from the cache.
 
 ## Default evidence policy
 

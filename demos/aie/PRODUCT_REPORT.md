@@ -3,10 +3,11 @@ Queryable alignment evidence: real PBMC comparison
 
 # Queryable alignment evidence: real PBMC comparison
 
-DuckHTS reads standard BAM; DuckDB prepares inspectable alignment,
-CIGAR, junction and evidence-family tables. Region and junction macros
-query that serving cache without reparsing CIGAR. Raw and corrected tags
-remain distinct.
+DuckHTS reads standard BAM; DuckDB prepares alignment, junction and
+evidence-family tables. Region and junction macros query that serving
+cache without reparsing CIGAR. Each row keeps the BGZF offset of its
+source record, so read names, CIGARs and raw tags stay in the BAM and
+remain reachable.
 
 This product reproduces useful AIE capabilities with an explicit
 counting contract, rather than inheriting every Gravlax policy.
@@ -82,10 +83,48 @@ preparation.</figcaption>
 </figure>
 
 Preparation includes CLI startup, BAM parsing, policy processing and
-persisting state. The SQL cache retains raw observations and two
-explicit count surfaces; Gravlax retains its dedicated molecular
-archive. Prepared bytes are reported below, not treated as
-representation parity.
+persisting state. The SQL cache retains one row per source record, a
+pointer to it and two explicit count surfaces; Gravlax retains its
+dedicated molecular archive. Prepared bytes are reported below, not
+treated as representation parity.
+
+### What the rewrite changed
+
+| Records | Threads | Previous SQL s | Current SQL s | Gravlax s | Previous MiB | Current MiB | Gravlax MiB |
+|--------:|--------:|---------------:|--------------:|----------:|-------------:|------------:|------------:|
+|   1e+06 |       1 |           6.21 |          2.57 |      2.20 |         69.3 |        36.5 |         1.8 |
+|   2e+06 |       1 |          12.39 |          5.05 |      4.37 |        137.8 |        72.3 |         3.7 |
+|   4e+06 |       1 |          24.80 |         10.52 |      8.37 |        269.5 |       140.3 |         6.9 |
+|   1e+06 |       4 |           3.92 |          1.36 |      1.41 |         77.5 |        36.5 |         1.8 |
+|   2e+06 |       4 |           6.86 |          2.26 |      2.67 |        150.8 |        72.5 |         3.7 |
+|   4e+06 |       4 |          13.86 |          4.33 |      5.25 |        301.5 |       144.3 |         6.9 |
+
+Both SQL columns ran on the same extension, CLI and host, so this
+difference comes from the SQL. The same 4M, four-thread profile of the
+previous SQL spent 8.2 of 13.7 seconds in one statement that built the
+tag map and wrote `observations`; the CIGAR regex took about 0.3
+seconds. A scan of the same 4M records takes 0.52 seconds with named
+tags and 2.04 seconds through the tag map. The rewrite:
+
+- reads `UR` and `UB` as named columns instead of building a map for
+  each record;
+- uses `FILE_OFFSET` as the alignment id, which removes a `row_number()`
+  window;
+- stops copying read names, CIGARs and raw tags, which stay in the BAM;
+- derives spans with `cigar_reference_length` and tokenizes only spliced
+  CIGARs;
+- names each family by its first alignment, which removes a global
+  `dense_rank`;
+- preserves insertion order only for the tables that rely on sort order.
+
+Every table, view and retained column matches the previous SQL on the
+real 4M input, apart from ids, and all 72 SQL query results in the two
+runs have the same cell and count totals. The cost is that raw tags are
+no longer queryable in bulk from the cache:
+`aie_source_record(bam, alignment_id)` returns one record by scanning
+the BAM, which took 5.7 seconds on the 4M input.
+
+Without a `.bai`, four-thread 4M preparation takes 4.59 seconds.
 
 ## Full-chromosome query
 
@@ -133,9 +172,10 @@ introns, D versus N, strand and contig separation, transitive overlaps,
 GEM-group identity, missing tags and primary filtering and
 variable-length leading-A UMI labels. Real raw-label counts on the
 4M-record input’s full-chr1 and 3 Mb queries also match independent
-samtools/awk. Four semantic mutants—skip cursor, 50 kb merging, strand
-loss and secondary inclusion—disagree with that oracle; restored SQL
-passes.
+samtools/awk. Five semantic mutants—skip cursor, reference span, 50 kb
+merging, strand loss and secondary inclusion—disagree with that oracle;
+restored SQL passes. Source-record pointers are checked against every
+fixture record.
 
 The [real 109,271-record pilot](evidence/real-pilot/README.md) has 653
 cell-count differences when using supplied CB/UB. Selecting CB/raw UR
@@ -152,56 +192,57 @@ performance.
 
 | Engine  | Operation              | Records | Threads | Status | CLI ms: median \[min, max\]  | Max RSS MiB | Prepared MiB | Output cells | Count sum |
 |:--------|:-----------------------|--------:|--------:|:-------|:-----------------------------|------------:|-------------:|:-------------|:----------|
-| gravlax | prepare                |   1e+06 |       1 | PASS   | 2240.0 \[2237.0, 2400.0\]    |       183.0 |          1.8 |              |           |
-| sql     | prepare                |   1e+06 |       1 | PASS   | 6375.0 \[6352.0, 6544.0\]    |       506.2 |         69.0 |              |           |
-| gravlax | region-full            |   1e+06 |       1 | PASS   | 96.0 \[91.0, 98.0\]          |        68.8 |           NA | 23170        | 322755    |
-| sql     | region-full-families   |   1e+06 |       1 | PASS   | 111.0 \[107.0, 113.0\]       |        35.7 |           NA | 23171        | 373870    |
-| sql     | region-full-labels     |   1e+06 |       1 | PASS   | 310.0 \[306.0, 310.0\]       |        65.8 |           NA | 23171        | 322759    |
-| gravlax | region-window          |   1e+06 |       1 | PASS   | 19.0 \[15.0, 21.0\]          |        18.9 |           NA | 4614         | 42974     |
-| sql     | region-window-families |   1e+06 |       1 | PASS   | 38.0 \[28.0, 39.0\]          |        31.1 |           NA | 4615         | 47616     |
-| sql     | region-window-labels   |   1e+06 |       1 | PASS   | 53.0 \[50.0, 54.0\]          |        36.0 |           NA | 4615         | 42975     |
-| gravlax | prepare                |   2e+06 |       1 | PASS   | 4445.0 \[4412.0, 4446.0\]    |       271.1 |          3.7 |              |           |
-| sql     | prepare                |   2e+06 |       1 | PASS   | 12623.0 \[12585.0, 12922.0\] |       840.6 |        137.8 |              |           |
-| gravlax | region-full            |   2e+06 |       1 | PASS   | 180.0 \[179.0, 183.0\]       |       124.5 |           NA | 41958        | 641307    |
-| sql     | region-full-families   |   2e+06 |       1 | PASS   | 200.0 \[197.0, 201.0\]       |        43.0 |           NA | 41959        | 744884    |
-| sql     | region-full-labels     |   2e+06 |       1 | PASS   | 586.0 \[583.0, 595.0\]       |       104.5 |           NA | 41959        | 641317    |
-| gravlax | region-window          |   2e+06 |       1 | PASS   | 21.0 \[19.0, 22.0\]          |        19.4 |           NA | 4614         | 42974     |
-| sql     | region-window-families |   2e+06 |       1 | PASS   | 33.0 \[30.0, 38.0\]          |        31.4 |           NA | 4615         | 47616     |
-| sql     | region-window-labels   |   2e+06 |       1 | PASS   | 55.0 \[55.0, 58.0\]          |        36.1 |           NA | 4615         | 42975     |
-| gravlax | prepare                |   4e+06 |       1 | PASS   | 8543.0 \[8540.0, 8557.0\]    |       455.0 |          6.9 |              |           |
-| sql     | prepare                |   4e+06 |       1 | PASS   | 25252.0 \[25186.0, 25435.0\] |      1496.4 |        269.8 |              |           |
-| gravlax | region-full            |   4e+06 |       1 | PASS   | 358.0 \[355.0, 374.0\]       |       246.7 |           NA | 70260        | 1301501   |
-| sql     | region-full-families   |   4e+06 |       1 | PASS   | 391.0 \[389.0, 404.0\]       |        52.8 |           NA | 70262        | 1522290   |
-| sql     | region-full-labels     |   4e+06 |       1 | PASS   | 1207.0 \[1196.0, 1216.0\]    |       179.0 |           NA | 70262        | 1301527   |
-| gravlax | region-window          |   4e+06 |       1 | PASS   | 22.0 \[19.0, 23.0\]          |        19.2 |           NA | 4614         | 42974     |
-| sql     | region-window-families |   4e+06 |       1 | PASS   | 36.0 \[36.0, 39.0\]          |        31.4 |           NA | 4615         | 47616     |
-| sql     | region-window-labels   |   4e+06 |       1 | PASS   | 53.0 \[51.0, 53.0\]          |        36.3 |           NA | 4615         | 42975     |
-| gravlax | prepare                |   1e+06 |       4 | PASS   | 1306.0 \[1289.0, 1311.0\]    |       426.1 |          1.8 |              |           |
-| sql     | prepare                |   1e+06 |       4 | PASS   | 3462.0 \[3427.0, 3768.0\]    |       826.4 |         79.3 |              |           |
-| gravlax | region-full            |   1e+06 |       4 | PASS   | 69.0 \[63.0, 73.0\]          |        79.4 |           NA | 23170        | 322755    |
-| sql     | region-full-families   |   1e+06 |       4 | PASS   | 58.0 \[56.0, 61.0\]          |        41.1 |           NA | 23171        | 373870    |
-| sql     | region-full-labels     |   1e+06 |       4 | PASS   | 114.0 \[113.0, 115.0\]       |        88.9 |           NA | 23171        | 322759    |
-| gravlax | region-window          |   1e+06 |       4 | PASS   | 18.0 \[17.0, 22.0\]          |        19.1 |           NA | 4614         | 42974     |
-| sql     | region-window-families |   1e+06 |       4 | PASS   | 31.0 \[30.0, 33.0\]          |        32.8 |           NA | 4615         | 47616     |
-| sql     | region-window-labels   |   1e+06 |       4 | PASS   | 60.0 \[56.0, 63.0\]          |        41.5 |           NA | 4615         | 42975     |
-| gravlax | prepare                |   2e+06 |       4 | PASS   | 2551.0 \[2510.0, 2586.0\]    |       515.5 |          3.7 |              |           |
-| sql     | prepare                |   2e+06 |       4 | PASS   | 6529.0 \[6511.0, 6583.0\]    |      1287.1 |        148.8 |              |           |
-| gravlax | region-full            |   2e+06 |       4 | PASS   | 117.0 \[113.0, 120.0\]       |       132.7 |           NA | 41958        | 641307    |
-| sql     | region-full-families   |   2e+06 |       4 | PASS   | 90.0 \[87.0, 93.0\]          |        48.6 |           NA | 41959        | 744884    |
-| sql     | region-full-labels     |   2e+06 |       4 | PASS   | 195.0 \[188.0, 199.0\]       |       125.6 |           NA | 41959        | 641317    |
-| gravlax | region-window          |   2e+06 |       4 | PASS   | 16.0 \[15.0, 19.0\]          |        19.1 |           NA | 4614         | 42974     |
-| sql     | region-window-families |   2e+06 |       4 | PASS   | 35.0 \[30.0, 37.0\]          |        33.1 |           NA | 4615         | 47616     |
-| sql     | region-window-labels   |   2e+06 |       4 | PASS   | 52.0 \[51.0, 55.0\]          |        41.9 |           NA | 4615         | 42975     |
-| gravlax | prepare                |   4e+06 |       4 | PASS   | 5128.0 \[5016.0, 5179.0\]    |       699.1 |          6.9 |              |           |
-| sql     | prepare                |   4e+06 |       4 | PASS   | 13100.0 \[13014.0, 13209.0\] |      2330.8 |        299.0 |              |           |
-| gravlax | region-full            |   4e+06 |       4 | PASS   | 249.0 \[238.0, 252.0\]       |       260.8 |           NA | 70260        | 1301501   |
-| sql     | region-full-families   |   4e+06 |       4 | PASS   | 141.0 \[139.0, 142.0\]       |        61.5 |           NA | 70262        | 1522290   |
-| sql     | region-full-labels     |   4e+06 |       4 | PASS   | 383.0 \[382.0, 385.0\]       |       223.3 |           NA | 70262        | 1301527   |
-| gravlax | region-window          |   4e+06 |       4 | PASS   | 16.0 \[16.0, 18.0\]          |        19.2 |           NA | 4614         | 42974     |
-| sql     | region-window-families |   4e+06 |       4 | PASS   | 31.0 \[29.0, 38.0\]          |        33.0 |           NA | 4615         | 47616     |
-| sql     | region-window-labels   |   4e+06 |       4 | PASS   | 51.0 \[51.0, 52.0\]          |        42.0 |           NA | 4615         | 42975     |
+| gravlax | prepare                |   1e+06 |       1 | PASS   | 2196.0 \[2188.0, 2204.0\]    |       182.9 |          1.8 |              |           |
+| sql     | prepare                |   1e+06 |       1 | PASS   | 2566.0 \[2561.0, 2590.0\]    |       426.5 |         36.5 |              |           |
+| gravlax | region-full            |   1e+06 |       1 | PASS   | 94.0 \[91.0, 94.0\]          |        69.1 |           NA | 23170        | 322755    |
+| sql     | region-full-families   |   1e+06 |       1 | PASS   | 33.0 \[32.0, 35.0\]          |        35.7 |           NA | 23171        | 373870    |
+| sql     | region-full-labels     |   1e+06 |       1 | PASS   | 89.0 \[86.0, 89.0\]          |        65.3 |           NA | 23171        | 322759    |
+| gravlax | region-window          |   1e+06 |       1 | PASS   | 15.0 \[15.0, 22.0\]          |        19.1 |           NA | 4614         | 42974     |
+| sql     | region-window-families |   1e+06 |       1 | PASS   | 17.0 \[17.0, 22.0\]          |        31.4 |           NA | 4615         | 47616     |
+| sql     | region-window-labels   |   1e+06 |       1 | PASS   | 26.0 \[22.0, 32.0\]          |        36.2 |           NA | 4615         | 42975     |
+| gravlax | prepare                |   2e+06 |       1 | PASS   | 4366.0 \[4358.0, 4373.0\]    |       271.2 |          3.7 |              |           |
+| sql     | prepare                |   2e+06 |       1 | PASS   | 5047.0 \[5028.0, 5066.0\]    |       735.8 |         72.3 |              |           |
+| gravlax | region-full            |   2e+06 |       1 | PASS   | 181.0 \[173.0, 182.0\]       |       124.7 |           NA | 41958        | 641307    |
+| sql     | region-full-families   |   2e+06 |       1 | PASS   | 54.0 \[53.0, 55.0\]          |        42.6 |           NA | 41959        | 744884    |
+| sql     | region-full-labels     |   2e+06 |       1 | PASS   | 167.0 \[159.0, 168.0\]       |       103.4 |           NA | 41959        | 641317    |
+| gravlax | region-window          |   2e+06 |       1 | PASS   | 22.0 \[21.0, 22.0\]          |        19.5 |           NA | 4614         | 42974     |
+| sql     | region-window-families |   2e+06 |       1 | PASS   | 22.0 \[22.0, 24.0\]          |        31.2 |           NA | 4615         | 47616     |
+| sql     | region-window-labels   |   2e+06 |       1 | PASS   | 32.0 \[28.0, 32.0\]          |        36.4 |           NA | 4615         | 42975     |
+| gravlax | prepare                |   4e+06 |       1 | PASS   | 8374.0 \[8374.0, 8384.0\]    |       455.0 |          6.9 |              |           |
+| sql     | prepare                |   4e+06 |       1 | PASS   | 10521.0 \[10233.0, 10559.0\] |      1372.4 |        140.3 |              |           |
+| gravlax | region-full            |   4e+06 |       1 | PASS   | 360.0 \[343.0, 365.0\]       |       246.7 |           NA | 70260        | 1301501   |
+| sql     | region-full-families   |   4e+06 |       1 | PASS   | 85.0 \[83.0, 87.0\]          |        52.7 |           NA | 70262        | 1522290   |
+| sql     | region-full-labels     |   4e+06 |       1 | PASS   | 323.0 \[320.0, 332.0\]       |       176.6 |           NA | 70262        | 1301527   |
+| gravlax | region-window          |   4e+06 |       1 | PASS   | 22.0 \[17.0, 23.0\]          |        19.4 |           NA | 4614         | 42974     |
+| sql     | region-window-families |   4e+06 |       1 | PASS   | 24.0 \[23.0, 26.0\]          |        31.7 |           NA | 4615         | 47616     |
+| sql     | region-window-labels   |   4e+06 |       1 | PASS   | 29.0 \[23.0, 30.0\]          |        36.6 |           NA | 4615         | 42975     |
+| gravlax | prepare                |   1e+06 |       4 | PASS   | 1411.0 \[1374.0, 1413.0\]    |       427.2 |          1.8 |              |           |
+| sql     | prepare                |   1e+06 |       4 | PASS   | 1357.0 \[1321.0, 1369.0\]    |       451.2 |         36.5 |              |           |
+| gravlax | region-full            |   1e+06 |       4 | PASS   | 73.0 \[73.0, 80.0\]          |        79.2 |           NA | 23170        | 322755    |
+| sql     | region-full-families   |   1e+06 |       4 | PASS   | 33.0 \[32.0, 36.0\]          |        40.6 |           NA | 23171        | 373870    |
+| sql     | region-full-labels     |   1e+06 |       4 | PASS   | 62.0 \[59.0, 67.0\]          |        88.4 |           NA | 23171        | 322759    |
+| gravlax | region-window          |   1e+06 |       4 | PASS   | 20.0 \[17.0, 21.0\]          |        19.4 |           NA | 4614         | 42974     |
+| sql     | region-window-families |   1e+06 |       4 | PASS   | 19.0 \[17.0, 27.0\]          |        33.1 |           NA | 4615         | 47616     |
+| sql     | region-window-labels   |   1e+06 |       4 | PASS   | 32.0 \[31.0, 32.0\]          |        41.7 |           NA | 4615         | 42975     |
+| gravlax | prepare                |   2e+06 |       4 | PASS   | 2675.0 \[2605.0, 2746.0\]    |       515.7 |          3.7 |              |           |
+| sql     | prepare                |   2e+06 |       4 | PASS   | 2263.0 \[2204.0, 2327.0\]    |       869.8 |         72.5 |              |           |
+| gravlax | region-full            |   2e+06 |       4 | PASS   | 117.0 \[114.0, 123.0\]       |       133.1 |           NA | 41958        | 641307    |
+| sql     | region-full-families   |   2e+06 |       4 | PASS   | 42.0 \[42.0, 43.0\]          |        49.1 |           NA | 41959        | 744884    |
+| sql     | region-full-labels     |   2e+06 |       4 | PASS   | 96.0 \[92.0, 121.0\]         |       124.4 |           NA | 41959        | 641317    |
+| gravlax | region-window          |   2e+06 |       4 | PASS   | 18.0 \[17.0, 23.0\]          |        19.5 |           NA | 4614         | 42974     |
+| sql     | region-window-families |   2e+06 |       4 | PASS   | 25.0 \[25.0, 30.0\]          |        33.3 |           NA | 4615         | 47616     |
+| sql     | region-window-labels   |   2e+06 |       4 | PASS   | 35.0 \[34.0, 36.0\]          |        41.9 |           NA | 4615         | 42975     |
+| gravlax | prepare                |   4e+06 |       4 | PASS   | 5247.0 \[5225.0, 5262.0\]    |       700.6 |          6.9 |              |           |
+| sql     | prepare                |   4e+06 |       4 | PASS   | 4331.0 \[4276.0, 4412.0\]    |      1509.3 |        144.3 |              |           |
+| gravlax | region-full            |   4e+06 |       4 | PASS   | 250.0 \[243.0, 252.0\]       |       260.6 |           NA | 70260        | 1301501   |
+| sql     | region-full-families   |   4e+06 |       4 | PASS   | 64.0 \[59.0, 64.0\]          |        61.9 |           NA | 70262        | 1522290   |
+| sql     | region-full-labels     |   4e+06 |       4 | PASS   | 172.0 \[171.0, 172.0\]       |       214.5 |           NA | 70262        | 1301527   |
+| gravlax | region-window          |   4e+06 |       4 | PASS   | 23.0 \[22.0, 23.0\]          |        19.5 |           NA | 4614         | 42974     |
+| sql     | region-window-families |   4e+06 |       4 | PASS   | 22.0 \[21.0, 23.0\]          |        33.7 |           NA | 4615         | 47616     |
+| sql     | region-window-labels   |   4e+06 |       4 | PASS   | 35.0 \[33.0, 36.0\]          |        42.2 |           NA | 4615         | 42975     |
 
-[Raw rows, logs, source snapshots, input/runtime hashes and acquisition
+[Raw rows, source snapshots and input/runtime hashes](evidence/real-v2/)
+for this run and the [earlier run with its acquisition
 receipts](evidence/real/) are preserved. Each process has a 180-second
 wall ceiling and 4 GiB RSS ceiling; DuckDB uses 2 GiB buffer and 2 GiB
 spill limits. Prepared state is capped at 4 GiB. Failures remain in the
@@ -209,9 +250,10 @@ table; no retry replaces them.
 
 This is real-input evidence, not full product completion. Whole-cohort
 annotation performance, a general multimapper workload and full STYLE
-qualification remain unverified. The purpose-built original can still
-win: compare its preparation, archive size and restricted-window cost
-with the richer SQL evidence cache.
+qualification remain unverified. The purpose-built original still wins
+one-thread preparation, peak memory and archive size, by about 20 times
+on size. Its fixed-window query is level with SQL families and faster
+than SQL labels at one thread.
 
 ## Reproduce
 

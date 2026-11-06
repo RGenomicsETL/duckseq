@@ -66,7 +66,7 @@ for (op in c("region","junction","prepare")) for (metric in c("latency","rss")) 
     "Synthetic 120-base reference, three batches per point; every batch has at least five measured seconds. Latency points are medians of batch means; whiskers are ranges. Counts exactly match Gravlax. Not a public-transcriptome timing verdict.")
 }
 
-real <- read.delim("demos/aie/evidence/real/raw.tsv")
+real <- read.delim("demos/aie/evidence/real-v2/raw.tsv")
 for(op in c("prepare","region-full","region-window")) for(threads in c(1,4)) for(metric in c("latency","rss")) {
   d <- real[real$threads==threads & (real$operation==op | startsWith(real$operation,paste0(op,"-"))),,drop=FALSE]
   groups <- split(d,interaction(d$engine,d$operation,d$records,drop=TRUE))

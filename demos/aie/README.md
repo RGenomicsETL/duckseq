@@ -1,6 +1,6 @@
 # Queryable alignment evidence
 
-DuckHTS reads standard BAM; DuckDB materializes inspectable observations, reference geometry, splice junctions and overlap-connected evidence families. The default trusts supplied CB and uses raw UR. Raw CR/UR and corrected CB/UB remain distinct. Exact UMI labels, evidence families and Gravlax classes have different count meanings; none is silently treated as the same physical-molecule estimate.
+DuckHTS reads standard BAM; DuckDB materializes one row per source record with its BGZF offset, reference geometry, splice junctions and overlap-connected evidence families. `aie_source_record(bam, alignment_id)` returns a record's name, CIGAR and tags from the BAM. The default trusts supplied CB and uses raw UR. Raw CR/UR and corrected CB/UB remain distinct. Exact UMI labels, evidence families and Gravlax classes have different count meanings; none is silently treated as the same physical-molecule estimate.
 
 See the [counting contract](COUNTING_CONTRACT.md) and [real PBMC product report](PRODUCT_REPORT.md). The real 1M/2M/4M-record experiment uses three fresh processes at one/four threads: 144 CLI processes pass declared resource budgets. Full-chr1 and 3 Mb raw-label counts on the 4M-record input also match independent samtools/awk. Full-cohort annotation and general multimapper performance are unverified.
 
@@ -15,7 +15,7 @@ duckdb work/input.duckdb -c "SELECT * FROM aie_junction_labels('1',donor,accepto
 
 `donor` is the last aligned base before a skip; `acceptor` is the last skipped base. Choose observed junction coordinates for the query. An explicit `UB` preparation selects corrected tags. Missing selected tags are audited, not replaced by another tag. Source observations include alternative placements; default counts use primary mapped nonsupplementary evidence.
 
-`DUCKDB`, `DUCKHTS_EXTENSION` and `LD_LIBRARY_PATH` select the reader runtime. Use a new output cache. Product tests use an independent scalar CIGAR cursor and pairwise interval graph under both tag policies; four semantic mutants must disagree with those oracles and restored SQL must pass.
+`DUCKDB`, `DUCKHTS_EXTENSION` and `LD_LIBRARY_PATH` select the reader runtime. Use a new output cache. Product tests use an independent scalar CIGAR cursor and pairwise interval graph under both tag policies; five semantic mutants must disagree with those oracles and restored SQL must pass.
 
 ## Gravlax compatibility surface
 

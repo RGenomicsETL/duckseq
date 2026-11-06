@@ -17,4 +17,8 @@ Use the product contract in `COUNTING_CONTRACT.md`: supplied CB and raw UR, with
 - Preparation and query costs are separate. Measure complete CLI startup, state opening, evaluation and output writing. Report raw latency, RSS and prepared bytes. Short single queries remain diagnostics; do not create thousands of CLI launches to imply a large workload or a timing verdict under STYLE.
 - The real source may be in tmpfs; disclose that storage medium. Do not mix acquisition/derivation time with engine preparation. Do not run competing benchmark/test processes during measurement.
 
+## Rerun after the preparation rewrite
+
+`evidence/real-v2/` repeats this experiment on the same BAM bytes, budgets and host, with the same DuckDB CLI and Gravlax binary and a current DuckHTS extension. `evidence/real/` is kept unchanged. The harness runs twice: `AIE_PREPARE` points the first run at the previous SQL and the second at the current SQL, so a reader change cannot pass as a SQL gain. Each BAM has a `.bai` beside it, as a Cell Ranger BAM does, and a no-index diagnostic repeats 4M preparation without one. Runs are pinned to eight cores at raised priority.
+
 Admission of our product requires its independent scalar/mutation tests. Gravlax differences are audited against the declared policies; matching every upstream-specific policy is not a product requirement. Whole-cohort annotation performance and full STYLE compliance remain unverified unless actually measured.

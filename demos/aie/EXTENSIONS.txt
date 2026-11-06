@@ -1,6 +1,6 @@
 DuckDB CLI: v1.5.1 (Variegata) 7dbb2e646f
-DuckHTS extension source: Rduckhts 1.5.2.9007.0.1.5
-DuckHTS extension SHA-256: dd672b6dd6c0ecbbb136c8aff5ed91bde46b8587f708007ba237c68ec8ebe312
+DuckHTS extension source: DUCKHTS_EXTENSION override
+DuckHTS extension SHA-256: d707b7a58bb1689d6aba32d8e044183da56a3ebf9ab446187aa0b58883cc23b1
 R package repository: https://rgenomicsetl.r-universe.dev (unless DUCKHTS_EXTENSION is set)
 Gravlax commit: 75b8d6c01064ba92af295543d50230429774e170
 Gravlax AIE version: aie 0.2.3
