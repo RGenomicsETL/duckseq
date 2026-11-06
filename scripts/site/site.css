@@ -51,7 +51,7 @@ nav .project-home {
   margin: 0.35em 0;
 }
 
-.body {
+main {
   padding: clamp(1rem, 3vw, 2.5rem);
 }
 

@@ -38,7 +38,7 @@ pages <- data.frame(
              "demos/aie/PRODUCT_REPORT.md", "demos/ldzip/REPORT.md",
              "demos/ldzip/REVIEW.md", "demos/ldzip/NATIVE_REPORT.md"),
   route = c("", "peakwhere/performance/", "aie/", "ldzip/", "ldzip/review/", "ldzip/native/"),
-  title = c("duckseq", "peakwhere performance", "AIE: queryable raw evidence on real PBMC inputs",
+  title = c("duckseq", "peakwhere performance", "AIE: queryable alignment evidence on real PBMC inputs",
             "LDZip in DuckDB SQL", "LDZip performance review", "Native LD matrix measurements")
 )
 
@@ -145,8 +145,8 @@ render_page <- function(source, route, title) {
       xml2::xml_set_attr(node, attr, resolve_href(value, source, root))
     }
   }
-  body <- xml2::xml_find_first(html, "//div[contains(concat(' ', @class, ' '), ' body ')]")
-  if (inherits(body, "xml_missing")) stop(source, ": litedown output has no body block", call. = FALSE)
+  body <- xml2::xml_find_first(html, "//main")
+  if (inherits(body, "xml_missing")) stop(source, ": litedown output has no <main>; needs litedown 1.0 or later", call. = FALSE)
   xml2::xml_set_attr(body, "id", "main")
   head <- xml2::xml_find_first(html, "//head")
   xml2::xml_add_child(head, "link", rel = "icon", type = "image/svg+xml", href = paste0(root, "assets/favicon.svg"))

@@ -20,6 +20,7 @@ Do not present a demo as meeting a requirement that its report has not verified.
 - Gravlax is built from the pinned upstream commit by `demos/aie/setup.sh`; generated build products are not committed.
 - Root workflows own CI and Pages. Keep demo path filters narrow and preserve the same-origin-only browser app.
 - The root `README.md` is generated from `README.Rmd`. Edit the source and render it; never hand-edit the generated file.
+- The site is `README.md` plus the evidence reports. `Rscript scripts/build-site.R _site` builds and checks it and needs litedown 1.0 or later, as CI installs from CRAN.
 
 ## Changes and verification
 
