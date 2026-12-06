@@ -7,12 +7,14 @@ on:
       - 'demos/peakwhere/**'
       - 'demos/aie/**'
       - 'demos/ldzip/**'
+      - 'demos/duckvep/**'
       - '.github/workflows/test.yml'
   pull_request:
     paths:
       - 'demos/peakwhere/**'
       - 'demos/aie/**'
       - 'demos/ldzip/**'
+      - 'demos/duckvep/**'
       - '.github/workflows/test.yml'
   workflow_dispatch:
 
@@ -26,6 +28,7 @@ jobs:
       peakwhere: ${{ steps.filter.outputs.peakwhere }}
       aie: ${{ steps.filter.outputs.aie }}
       ldzip: ${{ steps.filter.outputs.ldzip }}
+      duckvep: ${{ steps.filter.outputs.duckvep }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +45,9 @@ jobs:
               - '.github/workflows/test.yml'
             ldzip:
               - 'demos/ldzip/**'
+              - '.github/workflows/test.yml'
+            duckvep:
+              - 'demos/duckvep/**'
               - '.github/workflows/test.yml'
 
   peakwhere:
@@ -121,3 +127,20 @@ jobs:
       - run: ./setup.sh
       - run: ./test.sh
       - run: ./mutation_test.sh
+
+  duckvep:
+    needs: changes
+    if: needs.changes.outputs.duckvep == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demos/duckvep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install DuckDB 2.0 CLI
+        run: |
+          curl -fsSL https://github.com/duckdb/duckdb/releases/download/v2.0.0/duckdb_cli-linux-amd64.zip -o /tmp/duckdb.zip
+          unzip -oq /tmp/duckdb.zip -d /tmp/duckdb_bin
+          chmod +x /tmp/duckdb_bin/duckdb
+          echo "/tmp/duckdb_bin" >> "$GITHUB_PATH"
+      - run: ./test.sh

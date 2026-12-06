@@ -36,10 +36,12 @@ if (length(revision) != 1L || !grepl("^[0-9a-f]{40}$", revision)) {
 pages <- data.frame(
   source = c("README.md", "demos/peakwhere/benchmarks/performance.md",
              "demos/aie/PRODUCT_REPORT.md", "demos/ldzip/REPORT.md",
-             "demos/ldzip/REVIEW.md", "demos/ldzip/NATIVE_REPORT.md"),
-  route = c("", "peakwhere/performance/", "aie/", "ldzip/", "ldzip/review/", "ldzip/native/"),
+             "demos/ldzip/REVIEW.md", "demos/ldzip/NATIVE_REPORT.md",
+             "demos/duckvep/README.md"),
+  route = c("", "peakwhere/performance/", "aie/", "ldzip/", "ldzip/review/", "ldzip/native/", "duckvep/"),
   title = c("duckseq", "peakwhere performance", "AIE: queryable alignment evidence on real PBMC inputs",
-            "LDZip in DuckDB SQL", "LDZip performance review", "Native LD matrix measurements")
+            "LDZip in DuckDB SQL", "LDZip performance review", "Native LD matrix measurements",
+            "DuckVEP + DuckHTS SQL composition")
 )
 
 invisible(file.copy("site/assets", out, recursive = TRUE))
